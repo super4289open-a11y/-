@@ -1,0 +1,184 @@
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- LOGIN LOGIC START ---
+    const CORRECT_PASSWORD = '246395';
+    const loginOverlay = document.getElementById('login-overlay');
+    const appContainer = document.getElementById('app-container');
+    const passwordInput = document.getElementById('password-input');
+    const loginButton = document.getElementById('login-button');
+    const errorMessage = document.getElementById('error-message');
+
+    function checkPassword() {
+        if (passwordInput.value === CORRECT_PASSWORD) {
+            loginOverlay.style.display = 'none';
+            appContainer.style.display = 'block';
+            // เมื่อล็อกอินสำเร็จ ค่อยโหลดข้อมูลแอป
+            loadData();
+        } else {
+            errorMessage.textContent = 'รหัสผ่านไม่ถูกต้อง!';
+            passwordInput.value = '';
+            passwordInput.focus();
+        }
+    }
+
+    loginButton.addEventListener('click', checkPassword);
+    passwordInput.addEventListener('keyup', (event) => {
+        if (event.key === 'Enter') {
+            checkPassword();
+        }
+    });
+    // --- LOGIN LOGIC END ---
+
+
+    // --- APP LOGIC (โค้ดเดิม) ---
+    const inputIds = {
+        income: ['income-storefront', 'income-lineman', 'income-grab', 'income-shopee'],
+        expense: [
+            'expense-pork', 'expense-meat', 'expense-noodle', 'expense-makro',
+            'expense-water', 'expense-electricity', 'expense-rent', 'expense-misc',
+            'expense-gas', 'expense-investment', 'expense-salary', 'expense-loan'
+        ]
+    };
+    const allInputIds = [...inputIds.income, ...inputIds.expense];
+
+    const branchInfo = {
+        branch1: "สาขาวัดแสงสรรค์",
+        branch2: "สาขาโรงเรียนเตรียมบัณฑิต"
+    };
+
+    let currentBranchId = 'branch1'; // Default branch
+    let appData = {};
+
+    // --- CHART INITIALIZATION ---
+    const createChart = (ctx, type, labels, datasets) => new Chart(ctx, { type, data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false } });
+
+    const incomeChart = createChart(document.getElementById('incomeChart').getContext('2d'), 'doughnut',
+        ['หน้าร้าน', 'Lineman', 'Grab', 'Shopee'],
+        [{ data: [], backgroundColor: ['#4CAF50', '#8BC34A', '#CDDC39', '#FFEB3B'] }]
+    );
+
+    const expenseChart = createChart(document.getElementById('expenseChart').getContext('2d'), 'doughnut',
+        ['ค่าหมู', 'ค่าเนื้อ', 'ค่าร้านเส้น', 'Makro', 'ค่าน้ำ', 'ค่าไฟ', 'ค่าเช่า', 'จิปาถะ', 'แก้ส', 'ลงทุนเพิ่ม', 'เงินเดือนเจ้าของ', 'จ่ายเงินกู้'],
+        [{ data: [], backgroundColor: ['#F44336', '#E91E63', '#9C27B0', '#673AB7', '#3F51B5', '#2196F3', '#00BCD4', '#009688', '#FF9800', '#FF5722', '#795548', '#607D8B'] }]
+    );
+
+    const comparisonChart = createChart(document.getElementById('comparisonChart').getContext('2d'), 'bar',
+        ['สรุปยอด'],
+        [
+            { label: 'รายรับ', data: [], backgroundColor: '#28a745' },
+            { label: 'รายจ่าย', data: [], backgroundColor: '#dc3545' }
+        ]
+    );
+    comparisonChart.options.scales = { y: { beginAtZero: true } };
+
+    // --- CORE FUNCTIONS ---
+    const calculateAndUpdateUI = () => {
+        let totalIncome = 0;
+        const incomeValues = inputIds.income.map(id => {
+            const value = parseFloat(document.getElementById(id).value) || 0;
+            totalIncome += value;
+            return value;
+        });
+
+        let totalExpense = 0;
+        const expenseValues = inputIds.expense.map(id => {
+            const value = parseFloat(document.getElementById(id).value) || 0;
+            totalExpense += value;
+            return value;
+        });
+
+        const profit = totalIncome - totalExpense;
+
+        document.getElementById('summary-income').textContent = `฿${totalIncome.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+        document.getElementById('summary-expense').textContent = `฿${totalExpense.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+        const profitElement = document.getElementById('summary-profit');
+        profitElement.textContent = `฿${profit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}`;
+        profitElement.className = profit >= 0 ? 'profit' : 'loss';
+        document.getElementById('current-branch-name').textContent = branchInfo[currentBranchId];
+
+        incomeChart.data.datasets[0].data = incomeValues;
+        incomeChart.update();
+        expenseChart.data.datasets[0].data = expenseValues;
+        expenseChart.update();
+        comparisonChart.data.datasets[0].data = [totalIncome];
+        comparisonChart.data.datasets[1].data = [totalExpense];
+        comparisonChart.update();
+
+        saveData();
+    };
+
+    // --- DATA HANDLING (localStorage) ---
+    const saveData = () => {
+        const currentBranchData = {};
+        allInputIds.forEach(id => {
+            currentBranchData[id] = document.getElementById(id).value;
+        });
+        appData.branches[currentBranchId] = currentBranchData;
+        appData.activeBranch = currentBranchId;
+        localStorage.setItem('multiBranchShopData', JSON.stringify(appData));
+    };
+
+    const loadData = () => {
+        const savedData = JSON.parse(localStorage.getItem('multiBranchShopData'));
+        const emptyBranchData = () => allInputIds.reduce((acc, id) => ({ ...acc, [id]: '' }), {});
+
+        if (savedData && savedData.branches) {
+            appData = savedData;
+            if (!appData.branches.branch1) appData.branches.branch1 = emptyBranchData();
+            if (!appData.branches.branch2) appData.branches.branch2 = emptyBranchData();
+        } else {
+            appData = {
+                activeBranch: 'branch1',
+                branches: {
+                    branch1: emptyBranchData(),
+                    branch2: emptyBranchData()
+                }
+            };
+        }
+        switchBranch(appData.activeBranch || 'branch1', true); // true = don't save on initial load
+    };
+
+    const resetCurrentBranchData = () => {
+        if (confirm(`คุณต้องการล้างข้อมูลของ "${branchInfo[currentBranchId]}" ทั้งหมดใช่หรือไม่?`)) {
+            allInputIds.forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            calculateAndUpdateUI();
+        }
+    };
+
+    // --- BRANCH SWITCHING ---
+    const switchBranch = (newBranchId, isInitialLoad = false) => {
+        if (!isInitialLoad) {
+            saveData();
+        }
+
+        currentBranchId = newBranchId;
+
+        document.querySelectorAll('.tab-button').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.branch === newBranchId);
+        });
+
+        const branchData = appData.branches[newBranchId] || {};
+        allInputIds.forEach(id => {
+            document.getElementById(id).value = branchData[id] || '';
+        });
+
+        calculateAndUpdateUI();
+    };
+
+    // --- EVENT LISTENERS ---
+    allInputIds.forEach(id => {
+        document.getElementById(id).addEventListener('input', calculateAndUpdateUI);
+    });
+
+    document.querySelectorAll('.tab-button').forEach(button => {
+        button.addEventListener('click', (e) => {
+            switchBranch(e.target.dataset.branch);
+        });
+    });
+
+    document.getElementById('reset-button').addEventListener('click', resetCurrentBranchData);
+
+    // ไม่ต้องเรียก loadData() ที่นี่แล้ว เพราะจะถูกเรียกหลังจากใส่รหัสผ่านถูกต้อง
+});

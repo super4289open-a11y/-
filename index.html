@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบัญชีร้านค้า (2 สาขา)</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h2>🔐 กรุณาใส่รหัสผ่าน</h2>
+            <p>เพื่อเข้าสู่ระบบบัญชีร้านค้า</p>
+            <input type="password" id="password-input" placeholder="รหัสผ่าน">
+            <button id="login-button">เข้าสู่ระบบ</button>
+            <p id="error-message"></p>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <div class="container">
+            <header>
+                <h1>📝 เว็บแอปบันทึกบัญชีร้านค้า</h1>
+                <p>เลือกระหว่างสาขาเพื่อบันทึกข้อมูล (ข้อมูลจะถูกบันทึกแยกกันในเบราว์เซอร์นี้)</p>
+            </header>
+
+            <div class="branch-tabs">
+                <button class="tab-button active" data-branch="branch1">📍 สาขาวัดแสงสรรค์</button>
+                <button class="tab-button" data-branch="branch2">📍 สาขาโรงเรียนเตรียมบัณฑิต</button>
+            </div>
+
+            <main class="content-wrapper">
+                <div class="forms-section">
+                    <div class="card">
+                        <h2>รายรับ (Income)</h2>
+                        <div class="form-group">
+                            <label for="income-storefront">หน้าร้าน</label>
+                            <input type="number" id="income-storefront" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="income-lineman">Lineman</label>
+                            <input type="number" id="income-lineman" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="income-grab">Grab</label>
+                            <input type="number" id="income-grab" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="income-shopee">Shopee</label>
+                            <input type="number" id="income-shopee" class="input-field" placeholder="0">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2>รายจ่าย (Expenses)</h2>
+                        <div class="form-group">
+                            <label for="expense-pork">ค่าหมู</label>
+                            <input type="number" id="expense-pork" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-meat">ค่าเนื้อ</label>
+                            <input type="number" id="expense-meat" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-noodle">ค่าร้านเส้น</label>
+                            <input type="number" id="expense-noodle" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-makro">ค่า Makro</label>
+                            <input type="number" id="expense-makro" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-water">ค่าน้ำ</label>
+                            <input type="number" id="expense-water" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-electricity">ค่าไฟ</label>
+                            <input type="number" id="expense-electricity" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-rent">ค่าเช่า</label>
+                            <input type="number" id="expense-rent" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-misc">ค่าซื้อของจิปาถะ</label>
+                            <input type="number" id="expense-misc" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-gas">ค่าแก้ส</label>
+                            <input type="number" id="expense-gas" class="input-field" placeholder="0">
+                        </div>
+                        <hr>
+                        <div class="form-group">
+                            <label for="expense-investment">ลงทุนเพิ่ม</label>
+                            <input type="number" id="expense-investment" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-salary">เงินเดือนเจ้าของ</label>
+                            <input type="number" id="expense-salary" class="input-field" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="expense-loan">จ่ายเงินกู้</label>
+                            <input type="number" id="expense-loan" class="input-field" placeholder="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="summary-section">
+                    <div class="card summary-card">
+                        <h2>สรุปยอด (<span id="current-branch-name"></span>)</h2>
+                        <div class="summary-item">
+                            <span>รวมรายรับ</span>
+                            <span id="summary-income">฿0.00</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>รวมรายจ่าย</span>
+                            <span id="summary-expense">฿0.00</span>
+                        </div>
+                        <hr>
+                        <div class="summary-item total">
+                            <span>กำไร / ขาดทุน</span>
+                            <span id="summary-profit">฿0.00</span>
+                        </div>
+                        <button id="reset-button">ล้างข้อมูลสาขานี้</button>
+                    </div>
+
+                    <div class="card chart-card">
+                        <h2>สัดส่วนรายรับ</h2>
+                        <canvas id="incomeChart"></canvas>
+                    </div>
+                    <div class="card chart-card">
+                        <h2>สัดส่วนรายจ่าย</h2>
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                    <div class="card chart-card">
+                        <h2>เปรียบเทียบ รายรับ-รายจ่าย</h2>
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
